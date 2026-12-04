@@ -1,0 +1,29 @@
+# Entorno
+.env
+.env.local
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Herramientas
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Editores
+.idea/
+.vscode/
+*.swp
+
+# Base de datos local
+*.sqlite3
+*.db
+
+# Logs
+*.log
