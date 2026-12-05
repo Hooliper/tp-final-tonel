@@ -1,4 +1,6 @@
-# El Tonel — TP Final Backend
+# Tonelclic — TP Final Backend
+
+**Grupo:** Sodastereo
 
 Sistema de gestión para un comercio de bebidas: catálogo, stock, compras a proveedores, ventas, clientes y envíos.
 
@@ -45,6 +47,10 @@ cp .env.example .env
 - Health: http://localhost:8000/health
 - Health de base de datos: http://localhost:8000/health/db
 - Adminer (opcional): `docker compose --profile tools up -d` → http://localhost:8080
+
+## Primer usuario
+
+Al iniciar, el contenedor de la API aplica las migraciones y ejecuta el seed. Se crea un administrador con `ADMIN_EMAIL` y `ADMIN_PASSWORD` (por defecto `admin@tonel.com` / `admin1234`). Cambiá esos valores en `.env` para producción.
 
 ## Comandos útiles
 
@@ -95,8 +101,12 @@ app/
   routers/     # endpoints
   services/    # lógica de negocio
 alembic/       # migraciones
-docs/          # SRS, presentación y propuesta
+docs/          # SRS, presentación, propuesta y modelo DBML
 ```
+
+## Modelo de datos
+
+El DER/DBML está en [`docs/modelo.dbml`](docs/modelo.dbml). La fuente de verdad del esquema es Alembic.
 
 ## Equipo y flujo de trabajo
 
@@ -113,8 +123,9 @@ docs/          # SRS, presentación y propuesta
 - [x] Configuración con Pydantic Settings
 - [x] Alembic configurado
 - [x] Healthchecks
-- [ ] Modelos y migración inicial
+- [x] Modelos y migración inicial
 - [ ] Autenticación y roles
 - [ ] Catálogo, compras, ventas y stock
 - [ ] Clientes y envíos
-- [ ] Seed y datos de demo
+- [x] Seed del administrador
+- [ ] Datos de demo
