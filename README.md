@@ -17,6 +17,13 @@ Este repositorio corresponde al trabajo práctico final del Bootcamp Python Back
 - Ruff
 - Docker Compose
 
+## Documentación
+
+- [Decisiones y reglas de negocio](docs/decisiones.md)
+- [Contrato de API](docs/api.md)
+- [Modelo de datos (DBML)](docs/modelo.dbml)
+- [Cómo contribuir](CONTRIBUTING.md)
+
 ## Requisitos
 
 - Docker Desktop
@@ -101,7 +108,7 @@ app/
   routers/     # endpoints
   services/    # lógica de negocio
 alembic/       # migraciones
-docs/          # SRS, presentación, propuesta y modelo DBML
+docs/          # SRS, presentación, propuesta, DBML y documentación de equipo
 ```
 
 ## Modelo de datos
@@ -110,7 +117,9 @@ El DER/DBML está en [`docs/modelo.dbml`](docs/modelo.dbml). La fuente de verdad
 
 ## Equipo y flujo de trabajo
 
-- Nadie pushea directo a `main`: todo va por PR con al menos una revisión.
+Ver [`CONTRIBUTING.md`](CONTRIBUTING.md). Resumen:
+
+- `main` está protegida: nadie pushea directo, todo va por PR con al menos una aprobación.
 - Antes de pedir review: `ruff check .` y probar `docker compose up -d --build`.
 - Solo P1 genera migraciones de Alembic.
 - `.env` no se commitea. Los valores por defecto de Compose son solo para desarrollo.
@@ -128,4 +137,5 @@ El DER/DBML está en [`docs/modelo.dbml`](docs/modelo.dbml). La fuente de verdad
 - [ ] Catálogo, compras, ventas y stock
 - [ ] Clientes y envíos
 - [x] Seed del administrador
+- [x] Documentación de equipo y contrato de API
 - [ ] Datos de demo
