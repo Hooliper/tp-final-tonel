@@ -6,7 +6,7 @@ from app.routers.health import router as health_router
 settings = get_settings()
 
 app = FastAPI(
-    title="El Tonel API",
+    title="Tonelclic API",
     description="Sistema de gestión para un comercio de bebidas.",
     version="0.1.0",
 )
@@ -17,7 +17,7 @@ app.include_router(health_router)
 @app.get("/", tags=["root"])
 def root() -> dict[str, str]:
     return {
-        "name": "El Tonel API",
+        "name": "Tonelclic API",
         "version": "0.1.0",
         "environment": settings.environment,
         "docs": "/docs",
