@@ -3,7 +3,7 @@
 > **Fuente de verdad del proyecto.** Si una regla cambia, se actualiza este archivo en el mismo PR.
 > El chat sirve para coordinar, pero no reemplaza este documento.
 >
-> Grupo: Sodastereo · Última actualización: 2026-12-05
+> Grupo: Sodastereo · Última actualización: 2026-12-08
 
 ## 1. Alcance
 
@@ -49,8 +49,12 @@
 - Las rutas de negocio exigen `estado = activo` **y** un rol asignado.
 - Un usuario **inactivo no puede iniciar sesión**.
 - El JWT lleva `sub = usuario.id`. El rol y el estado se leen de la base en cada request, no se confía solo en el token.
-- Rate limiting obligatorio en `/login` y `/registro`.
-- Contraseñas con bcrypt. Mínimo 8 caracteres.
+- Rate limiting obligatorio en `/login` (5 por minuto) y `/registro` (3 por minuto), por IP. Al superarlo responde `429` con `{"detail": "..."}`.
+- Contraseñas con bcrypt. Mínimo 8 caracteres y máximo 72 bytes (límite de bcrypt).
+- Login con email inexistente o contraseña incorrecta devuelve el mismo `401`, para no revelar qué emails están registrados.
+- Un usuario inactivo recibe `403` en `/login` y en cualquier ruta, aunque tenga un token emitido antes.
+- Un usuario pendiente recibe `403` en cualquier ruta que no sea `/me`.
+- `PATCH /usuarios/{id}` solo acepta `estado` `activo` o `inactivo`; no se vuelve a `pendiente`.
 - El email se guarda en minúsculas y es único.
 - `nombre` es obligatorio.
 - El administrador no puede desactivarse a sí mismo ni quitarse su propio rol de administrador.
