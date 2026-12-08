@@ -1,7 +1,11 @@
 from fastapi import FastAPI
+from slowapi.errors import RateLimitExceeded
 
 from app.core.config import get_settings
+from app.core.rate_limit import limiter, rate_limit_handler
+from app.routers.auth import router as auth_router
 from app.routers.health import router as health_router
+from app.routers.usuarios import router as usuarios_router
 
 settings = get_settings()
 
@@ -11,7 +15,12 @@ app = FastAPI(
     version="0.1.0",
 )
 
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, rate_limit_handler)
+
 app.include_router(health_router)
+app.include_router(auth_router)
+app.include_router(usuarios_router)
 
 
 @app.get("/", tags=["root"])
