@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.core.deps import require_roles
@@ -22,11 +22,9 @@ def listar(
     db: DbSession,
     estado: EstadoUsuario | None = None,
     rol: RolUsuario | None = None,
-    skip: Annotated[int, Query(ge=0)] = 0,
-    limit: Annotated[int, Query(ge=1, le=100)] = 50,
 ):
     """Solo administrador. Filtrá por `estado=pendiente` para ver quién espera aprobación."""
-    return usuario_service.listar_usuarios(db, estado, rol, skip, limit)
+    return usuario_service.listar_usuarios(db, estado, rol)
 
 
 @router.get("/{usuario_id}", response_model=UsuarioOut)

@@ -4,7 +4,7 @@
 > esta tabla define qué endpoints existen, quién los hace y con qué permisos.
 > Si un PR agrega o cambia un endpoint, actualiza esta tabla en el mismo PR.
 >
-> Última actualización: 2026-12-05
+> Última actualización: 2026-12-08
 
 ## Leyenda
 
@@ -20,12 +20,12 @@
 
 | Método | Ruta | Roles | Estado | Notas |
 |---|---|---|---|---|
-| POST | `/registro` | público | pendiente | body: `nombre`, `email`, `password`; crea `estado=pendiente`, `rol=NULL`; rate limit |
-| POST | `/login` | público | pendiente | OAuth2 form: `username=email`, `password`; devuelve `access_token`; pendiente puede entrar; inactivo 403; rate limit |
-| GET | `/me` | autenticado | pendiente | incluye nombre, email, rol y estado; permitido para pendientes |
-| GET | `/usuarios` | admin | pendiente | listado |
-| GET | `/usuarios/{id}` | admin | pendiente | detalle |
-| PATCH | `/usuarios/{id}` | admin | pendiente | body: `rol`, `estado`; activar exige rol; no auto-degradarse |
+| POST | `/registro` | público | hecho | body: `nombre`, `email`, `password`; crea `estado=pendiente`, `rol=NULL`; 409 si el email existe; rate limit 3/min por IP |
+| POST | `/login` | público | hecho | OAuth2 form: `username=email`, `password`; devuelve `access_token`; pendiente puede entrar; inactivo 403; rate limit 5/min por IP |
+| GET | `/me` | autenticado | hecho | incluye nombre, email, rol y estado; permitido para pendientes |
+| GET | `/usuarios` | admin | hecho | listado; filtros opcionales `estado` y `rol` |
+| GET | `/usuarios/{id}` | admin | hecho | detalle |
+| PATCH | `/usuarios/{id}` | admin | hecho | body: `rol`, `estado` (`activo`/`inactivo`); activar exige rol; no auto-degradarse |
 
 ### Catálogo — P3
 

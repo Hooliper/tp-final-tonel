@@ -10,10 +10,8 @@ def listar_usuarios(
     db: Session,
     estado: EstadoUsuario | None,
     rol: RolUsuario | None,
-    skip: int,
-    limit: int,
 ) -> list[Usuario]:
-    stmt = select(Usuario).order_by(Usuario.id).offset(skip).limit(limit)
+    stmt = select(Usuario).order_by(Usuario.id)
     if estado is not None:
         stmt = stmt.where(Usuario.estado == estado)
     if rol is not None:
