@@ -50,11 +50,11 @@
 
 | Método | Ruta | Roles | Estado | Notas |
 |---|---|---|---|---|
-| POST | `/compras` | admin, deposito | pendiente | body: `proveedor_id` + `items`; suma stock; crea movimientos; transacción |
-| GET | `/compras` | admin, deposito | pendiente | depósito ve todas las compras del depósito |
-| GET | `/compras/{id}` | admin, deposito | pendiente | detalle con líneas |
-| POST | `/ajustes` | admin, deposito | pendiente | body: `producto_id`, `cantidad` con signo, `motivo`; crea movimiento `ajuste` |
-| GET | `/movimientos` | admin, deposito | pendiente | filtros: `producto_id`, `tipo`, `desde`, `hasta` |
+| POST | `/compras` | admin, deposito | hecho | body: `proveedor_id` + `items`; suma stock; crea movimientos; transacción |
+| GET | `/compras` | admin, deposito | hecho | depósito ve todas las compras del depósito |
+| GET | `/compras/{id}` | admin, deposito | hecho | detalle con líneas |
+| POST | `/ajustes` | admin, deposito | hecho | body: `producto_id`, `cantidad` con signo, `motivo`; crea movimiento `ajuste` |
+| GET | `/movimientos` | admin, deposito | hecho | filtros: `producto_id`, `tipo`, `desde`, `hasta` |
 
 ### Ventas — P5
 
