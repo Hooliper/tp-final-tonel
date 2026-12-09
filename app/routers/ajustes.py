@@ -18,7 +18,9 @@ UsuarioAjustes = Annotated[
 
 
 @router.post("", response_model=MovimientoSalida, status_code=status.HTTP_201_CREATED)
-def registrar_ajuste(datos: AjusteEntrada, usuario: UsuarioAjustes, db: DbSession) -> MovimientoStock:
+def registrar_ajuste(
+    datos: AjusteEntrada, usuario: UsuarioAjustes, db: DbSession
+) -> MovimientoStock:
     """Ajusta el stock de un producto y registra el motivo y el usuario.
 
     Una cantidad positiva suma unidades y una negativa las resta.

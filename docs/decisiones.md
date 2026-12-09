@@ -92,6 +92,7 @@
   `tipo=TipoMovimiento.SALIDA`, cantidad negativa y `venta_id`.
   Si falta stock, el `409` debe propagarse y la transacción de venta debe
   revertirse completa.
+- Se permite ajustar el stock de productos activos e inactivos, por ejemplo para registrar una rotura de un producto discontinuado. El motivo sigue siendo obligatorio y el stock resultante debe ser mayor o igual a cero.
 
 ## 6. Ventas
 
@@ -112,7 +113,7 @@
 
 - Compra multi-ítem y atómica.
 - Suma stock y crea un `MovimientoStock` de tipo `entrada` por producto.
-- - Las líneas duplicadas del mismo producto se consolidan si tienen el mismo costo unitario. Si los costos difieren, la compra se rechaza con `400`.
+- Las líneas duplicadas del mismo producto se consolidan si tienen el mismo costo unitario. Si los costos difieren, la compra se rechaza con `400`.
 - Solo se compran productos activos.
 - El proveedor debe existir y estar activo.
 - `usuario_id` sale del token.
