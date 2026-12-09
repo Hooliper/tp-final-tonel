@@ -1,10 +1,12 @@
 from collections.abc import Iterable
+from datetime import datetime
 
 from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import MovimientoStock, Producto, TipoMovimiento
+from app.schemas.stock import AjusteEntrada
 
 
 def bloquear_productos(db: Session, producto_ids: Iterable[int]) -> dict[int, Producto]:
@@ -60,6 +62,9 @@ def registrar_movimiento(
     if nuevo_stock < 0:
         raise HTTPException(409, f"Stock insuficiente para el producto {producto.id}")
 
+    if nuevo_stock > 2_147_483_647:
+        raise HTTPException(400, f"El stock del producto {producto.id} supera el máximo")
+
     producto.stock_actual = nuevo_stock
     movimiento = MovimientoStock(
         producto_id=producto.id,
@@ -72,3 +77,47 @@ def registrar_movimiento(
     )
     db.add(movimiento)
     return movimiento
+
+
+def crear_ajuste(db: Session, datos: AjusteEntrada, usuario_id: int) -> MovimientoStock:
+    try:
+        producto = bloquear_productos(db, [datos.producto_id])[datos.producto_id]
+        movimiento = registrar_movimiento(
+            db,
+            producto,
+            usuario_id=usuario_id,
+            tipo=TipoMovimiento.AJUSTE,
+            cantidad=datos.cantidad,
+            motivo=datos.motivo,
+        )
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+
+    return movimiento
+
+
+def listar_movimientos(
+    db: Session,
+    producto_id: int | None,
+    tipo: TipoMovimiento | None,
+    desde: datetime | None,
+    hasta: datetime | None,
+) -> list[MovimientoStock]:
+    if desde is not None and hasta is not None and desde > hasta:
+        raise HTTPException(400, "La fecha desde debe ser anterior o igual a hasta")
+
+    consulta = select(MovimientoStock)
+
+    if producto_id is not None:
+        consulta = consulta.where(MovimientoStock.producto_id == producto_id)
+    if tipo is not None:
+        consulta = consulta.where(MovimientoStock.tipo == tipo)
+    if desde is not None:
+        consulta = consulta.where(MovimientoStock.fecha >= desde)
+    if hasta is not None:
+        consulta = consulta.where(MovimientoStock.fecha <= hasta)
+
+    consulta = consulta.order_by(MovimientoStock.fecha.desc(), MovimientoStock.id.desc())
+    return list(db.scalars(consulta))

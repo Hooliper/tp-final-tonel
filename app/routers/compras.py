@@ -1,13 +1,13 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Path, Depends, status
+from fastapi import APIRouter, Depends, Path, status
 from sqlalchemy.orm import Session
 
 from app.core.deps import require_roles
 from app.db.session import get_db
 from app.models import Compra, RolUsuario, Usuario
 from app.schemas.compra import CompraEntrada, CompraResumen, CompraSalida
-from app.services.purchases import crear_compra, listar_compras, obtener_compra
+from app.services.compra_service import crear_compra, listar_compras, obtener_compra
 
 router = APIRouter(prefix="/compras", tags=["compras"])
 
@@ -40,13 +40,14 @@ def consultar_compras(_usuario: UsuarioCompras, db: DbSession) -> list[Compra]:
     """
     return listar_compras(db)
 
+
 @router.get(
-    "/{id}",
+    "/{compra_id}",
     response_model=CompraSalida,
     responses={404: {"description": "Compra no encontrada"}},
 )
 def consultar_compra(
-    id: Annotated[int, Path(gt=0, le=2_147_483_647)],
+    compra_id: Annotated[int, Path(gt=0, le=2_147_483_647)],
     _usuario: UsuarioCompras,
     db: DbSession,
 ) -> Compra:
@@ -54,4 +55,4 @@ def consultar_compra(
 
     Disponible para usuarios activos con rol de administrador o depósito.
     """
-    return obtener_compra(db, id)
+    return obtener_compra(db, compra_id)

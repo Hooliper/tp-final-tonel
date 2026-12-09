@@ -16,11 +16,13 @@ def listar_compras(db: Session) -> list[Compra]:
     consulta = select(Compra).order_by(Compra.fecha.desc(), Compra.id.desc())
     return list(db.scalars(consulta))
 
+
 def obtener_compra(db: Session, compra_id: int) -> Compra:
     compra = db.get(Compra, compra_id, options=(selectinload(Compra.detalles),))
     if compra is None:
         raise HTTPException(404, "Compra no encontrada")
     return compra
+
 
 def crear_compra(db: Session, datos: CompraEntrada, usuario_id: int) -> Compra:
     cantidades: dict[int, int] = {}
