@@ -1,9 +1,9 @@
 from typing import Optional 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
-# ========================================== 
-# 1\. ESQUEMAS DE CATEGORÍA 
-# ========================================== 
+############## 
+# 1. ESQUEMAS DE CATEGORÍA 
+##############
 class CategoriaBase(BaseModel): 
     nombre: str = Field(..., min_length=2, max_length=50, description="Nombre único de la categoría") 
     descripcion: Optional[str] = Field(None, max_length=255)
@@ -20,9 +20,9 @@ class CategoriaRespuesta(CategoriaBase):
     model_config = ConfigDict(from_attributes=True)
 
 
-# ========================================== 
+#########
 # 2. ESQUEMAS DE PROVEEDOR 
-# ========================================== 
+######### 
 class ProveedorBase(BaseModel): 
     nombre: str = Field(..., min_length=2, max_length=100) 
     cuit: str = Field(..., min_length=11, max_length=13, description="CUIT del proveedor") 
@@ -45,9 +45,9 @@ class ProveedorRespuesta(ProveedorBase):
     model_config = ConfigDict(from_attributes=True)
 
 
-# ========================================== 
+############# 
 # 3. ESQUEMAS DE PRODUCTO 
-# ========================================== 
+############# 
 class ProductoBase(BaseModel): 
     nombre: str = Field(..., min_length=2, max_length=100) 
     marca: str = Field(..., min_length=2, max_length=50) 
@@ -75,15 +75,3 @@ class ProductoRespuesta(ProductoBase):
     id: int 
     stock_actual: int = Field(..., ge=0, description="Valor de lectura mantenido por movimientos") 
     model_config = ConfigDict(from_attributes=True)
-
-
-
-
-
-
-
-
-
-
-
-
