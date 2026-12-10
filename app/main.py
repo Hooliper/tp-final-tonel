@@ -9,6 +9,7 @@ from app.routers.compras import router as compras_router
 from app.routers.health import router as health_router
 from app.routers.movimientos import router as movimientos_router
 from app.routers.usuarios import router as usuarios_router
+from app.routers.ventas import router as ventas_router
 
 settings = get_settings()
 
@@ -27,6 +28,7 @@ app.include_router(usuarios_router)
 app.include_router(compras_router)
 app.include_router(ajustes_router)
 app.include_router(movimientos_router)
+app.include_router(ventas_router)
 
 
 @app.get("/", tags=["root"])
