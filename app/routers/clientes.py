@@ -2,14 +2,14 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
-from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 
 from app.core.deps import require_roles
 from app.db.session import get_db
 from app.models import RolUsuario, Usuario
 from app.models.cliente import Cliente
-from app.schemas.cliente import ClienteResponse, ClienteCreate, ClienteUpdate
+from app.schemas.cliente import ClienteCreate, ClienteResponse, ClienteUpdate
 
 router = APIRouter(prefix="/clientes", tags=["clientes"])
 
