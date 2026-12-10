@@ -12,17 +12,14 @@ from app.services.venta_service import crear_venta, listar_ventas, obtener_venta
 
 router = APIRouter(prefix="/ventas", tags=["ventas"])
 
-DbSession = Annotated[Session, Depends(get_db)]
-UsuarioVentas = Annotated[
-    Usuario, Depends(require_roles(RolUsuario.ADMINISTRADOR, RolUsuario.VENTAS))
-]
-
 
 @router.post("", response_model=VentaSalida, status_code=status.HTTP_201_CREATED)
 def registrar_venta(
     datos: VentaEntrada,
-    usuario: UsuarioVentas,
-    db: DbSession,
+    usuario: Annotated[
+        Usuario, Depends(require_roles(RolUsuario.ADMINISTRADOR, RolUsuario.VENTAS))
+    ],
+    db: Annotated[Session, Depends(get_db)],
 ) -> VentaSalida:
     """Registra una venta y descuenta el stock de los productos.
 
@@ -36,8 +33,10 @@ def registrar_venta(
 
 @router.get("", response_model=list[VentaResumen])
 def consultar_ventas(
-    usuario: UsuarioVentas,
-    db: DbSession,
+    usuario: Annotated[
+        Usuario, Depends(require_roles(RolUsuario.ADMINISTRADOR, RolUsuario.VENTAS))
+    ],
+    db: Annotated[Session, Depends(get_db)],
 ) -> list[VentaResumen]:
     """Lista las ventas de la más reciente a la más antigua.
 
@@ -54,8 +53,10 @@ def consultar_ventas(
 )
 def consultar_venta(
     venta_id: Annotated[int, Path(gt=0, le=2_147_483_647)],
-    usuario: UsuarioVentas,
-    db: DbSession,
+    usuario: Annotated[
+        Usuario, Depends(require_roles(RolUsuario.ADMINISTRADOR, RolUsuario.VENTAS))
+    ],
+    db: Annotated[Session, Depends(get_db)],
 ) -> VentaSalida:
     """Consulta una venta por ID, incluyendo sus productos y cantidades.
 
