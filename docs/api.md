@@ -70,10 +70,10 @@
 
 | Método | Ruta | Roles | Estado | Notas |
 |---|---|---|---|---|
-| GET | `/clientes` | admin, ventas | pendiente | maestro compartido |
-| GET | `/clientes/{id}` | admin, ventas | pendiente | detalle |
-| POST | `/clientes` | admin, ventas | pendiente | nombre obligatorio |
-| PATCH | `/clientes/{id}` | admin, ventas | pendiente | baja lógica con `activo=false` |
+| GET | `/clientes` | admin, ventas | hecho | maestro compartido |
+| GET | `/clientes/{id}` | admin, ventas | hecho | detalle |
+| POST | `/clientes` | admin, ventas | hecho | nombre obligatorio |
+| PATCH | `/clientes/{id}` | admin, ventas | hecho | baja lógica con `activo=false` |
 | POST | `/ventas/{venta_id}/envio` | admin; ventas propias | pendiente | body: `direccion`; 1:1; estado inicial `pendiente`; 409 si ya existe |
 | GET | `/envios` | admin; deposito; ventas propias | pendiente | admin/depósito ven todos; ventas solo los de sus ventas |
 | GET | `/envios/{venta_id}` | admin; deposito; ventas propias | pendiente | detalle |
