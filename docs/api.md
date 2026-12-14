@@ -4,7 +4,7 @@
 > esta tabla define qué endpoints existen, quién los hace y con qué permisos.
 > Si un PR agrega o cambia un endpoint, actualiza esta tabla en el mismo PR.
 >
-> Última actualización: 2026-12-08
+> Última actualización: 2026-12-10
 
 ## Leyenda
 
@@ -56,13 +56,15 @@
 | POST | `/ajustes` | admin, deposito | hecho | body: `producto_id`, `cantidad` con signo, `motivo`; crea movimiento `ajuste` |
 | GET | `/movimientos` | admin, deposito | hecho | filtros: `producto_id`, `tipo`, `desde`, `hasta` |
 
+
 ### Ventas — P5
 
 | Método | Ruta | Roles | Estado | Notas |
 |---|---|---|---|---|
-| POST | `/ventas` | admin, ventas | pendiente | body: `cliente_id` opcional + `items`; atómica; `vendedor_id` del token; rechaza toda la venta si falta stock |
-| GET | `/ventas` | admin; ventas propias | pendiente | admin ve todas; ventas solo las suyas |
-| GET | `/ventas/{id}` | admin; ventas propias | pendiente | ownership; incluye `cliente_nombre` |
+| POST | `/ventas` | admin, ventas | hecho | body: `cliente_id` opcional + `items`; atómica; `vendedor_id` del token; rechaza toda la venta si falta stock |
+| GET | `/ventas` | admin; ventas propias | hecho | admin ve todas; ventas solo las suyas |
+| GET | `/ventas/{id}` | admin; ventas propias | hecho | ownership; incluye `cliente_nombre` |
+
 
 ### Clientes y envíos — P6
 
