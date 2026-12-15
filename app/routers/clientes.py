@@ -25,6 +25,7 @@ def listar_clientes(
     stmt = select(Cliente).order_by(Cliente.id)
     return list(db.scalars(stmt).all())
 
+
 @router.get("/{cliente_id}", response_model=ClienteResponse)
 def obtener_cliente(
     cliente_id: int,
@@ -39,6 +40,7 @@ def obtener_cliente(
             detail="Cliente no encontrado",
         )
     return cliente
+
 
 @router.post("", response_model=ClienteResponse, status_code=status.HTTP_201_CREATED)
 def crear_cliente(
@@ -65,6 +67,7 @@ def crear_cliente(
     db.refresh(cliente)
     return cliente
 
+
 @router.patch("/{cliente_id}", response_model=ClienteResponse)
 def actualizar_cliente(
     cliente_id: int,
@@ -81,6 +84,12 @@ def actualizar_cliente(
         )
 
     cambios = datos.model_dump(exclude_unset=True)
+    if not cambios:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="No hay datos para actualizar",
+        )
+
     for campo, valor in cambios.items():
         setattr(cliente, campo, valor)
 
