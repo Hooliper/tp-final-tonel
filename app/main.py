@@ -7,6 +7,7 @@ from app.routers.ajustes import router as ajustes_router
 from app.routers.auth import router as auth_router
 from app.routers.clientes import router as clientes_router
 from app.routers.compras import router as compras_router
+from app.routers.envios import router as envios_router
 from app.routers.health import router as health_router
 from app.routers.movimientos import router as movimientos_router
 from app.routers.usuarios import router as usuarios_router
@@ -31,6 +32,7 @@ app.include_router(compras_router)
 app.include_router(ajustes_router)
 app.include_router(movimientos_router)
 app.include_router(ventas_router)
+app.include_router(envios_router)
 
 
 @app.get("/", tags=["root"])
