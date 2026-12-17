@@ -1,10 +1,26 @@
 from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 # Numeric(12, 2) en la base: hasta 10 dígitos enteros y 2 decimales.
 PRECIO_MAX_DIGITS = 12
 PRECIO_DECIMAL_PLACES = 2
+# Columnas INTEGER de PostgreSQL (int4).
+INT4_MAX = 2_147_483_647
+
+
+class _CatalogoBase(BaseModel):
+    """Base de los schemas de entrada del catálogo."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    @field_validator("*", mode="after")
+    @classmethod
+    def rechazar_caracter_nulo(cls, valor):
+        # PostgreSQL no admite el carácter NUL en columnas de texto.
+        if isinstance(valor, str) and "\x00" in valor:
+            raise ValueError("El texto no puede contener el carácter nulo")
+        return valor
 
 
 def _validar_no_nulos(modelo: BaseModel, campos: tuple[str, ...]) -> None:
@@ -15,15 +31,11 @@ def _validar_no_nulos(modelo: BaseModel, campos: tuple[str, ...]) -> None:
 
 
 # --- CATEGORÍAS ---
-class CategoriaCreate(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True)
-
+class CategoriaCreate(_CatalogoBase):
     nombre: str = Field(..., min_length=1, max_length=100)
 
 
-class CategoriaUpdate(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True)
-
+class CategoriaUpdate(_CatalogoBase):
     nombre: str | None = Field(None, min_length=1, max_length=100)
 
     @model_validator(mode="after")
@@ -40,9 +52,7 @@ class CategoriaResponse(BaseModel):
 
 
 # --- PROVEEDORES ---
-class ProveedorCreate(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True)
-
+class ProveedorCreate(_CatalogoBase):
     razon_social: str = Field(..., min_length=1, max_length=150)
     contacto: str = Field(..., min_length=1, max_length=150)
     telefono: str | None = Field(None, max_length=30)
@@ -51,9 +61,7 @@ class ProveedorCreate(BaseModel):
     activo: bool = True
 
 
-class ProveedorUpdate(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True)
-
+class ProveedorUpdate(_CatalogoBase):
     razon_social: str | None = Field(None, min_length=1, max_length=150)
     contacto: str | None = Field(None, min_length=1, max_length=150)
     telefono: str | None = Field(None, max_length=30)
@@ -80,9 +88,7 @@ class ProveedorResponse(BaseModel):
 
 
 # --- PRODUCTOS ---
-class ProductoCreate(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True)
-
+class ProductoCreate(_CatalogoBase):
     nombre: str = Field(..., min_length=1, max_length=150)
     precio: Decimal = Field(
         ...,
@@ -90,14 +96,12 @@ class ProductoCreate(BaseModel):
         max_digits=PRECIO_MAX_DIGITS,
         decimal_places=PRECIO_DECIMAL_PLACES,
     )
-    stock_minimo: int = Field(0, ge=0)
-    categoria_id: int
+    stock_minimo: int = Field(0, ge=0, le=INT4_MAX)
+    categoria_id: int = Field(..., gt=0, le=INT4_MAX)
     activo: bool = True
 
 
-class ProductoUpdate(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True)
-
+class ProductoUpdate(_CatalogoBase):
     nombre: str | None = Field(None, min_length=1, max_length=150)
     precio: Decimal | None = Field(
         None,
@@ -105,8 +109,8 @@ class ProductoUpdate(BaseModel):
         max_digits=PRECIO_MAX_DIGITS,
         decimal_places=PRECIO_DECIMAL_PLACES,
     )
-    stock_minimo: int | None = Field(None, ge=0)
-    categoria_id: int | None = None
+    stock_minimo: int | None = Field(None, ge=0, le=INT4_MAX)
+    categoria_id: int | None = Field(None, gt=0, le=INT4_MAX)
     activo: bool | None = None
 
     @model_validator(mode="after")

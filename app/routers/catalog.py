@@ -245,7 +245,7 @@ def listar_productos_stock_bajo(
 @router.get("/productos", response_model=list[ProductoResponse])
 def listar_productos(
     current_user: ActiveUser,
-    q: str | None = Query(None, description="Buscar por nombre de producto"),
+    q: str | None = Query(None, description="Buscar por nombre de producto", pattern=r"^[^\x00]*$"),
     categoria_id: int | None = Query(None, description="Filtrar por categoría"),
     activo: bool | None = Query(None, description="Filtrar por estado activo"),
     db: Session = Depends(get_db),
