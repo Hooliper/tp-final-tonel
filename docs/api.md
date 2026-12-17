@@ -4,7 +4,7 @@
 > esta tabla define qué endpoints existen, quién los hace y con qué permisos.
 > Si un PR agrega o cambia un endpoint, actualiza esta tabla en el mismo PR.
 >
-> Última actualización: 2026-12-08
+> Última actualización: 2026-12-10
 
 ## Leyenda
 
@@ -50,28 +50,30 @@
 
 | Método | Ruta | Roles | Estado | Notas |
 |---|---|---|---|---|
-| POST | `/compras` | admin, deposito | pendiente | body: `proveedor_id` + `items`; suma stock; crea movimientos; transacción |
-| GET | `/compras` | admin, deposito | pendiente | depósito ve todas las compras del depósito |
-| GET | `/compras/{id}` | admin, deposito | pendiente | detalle con líneas |
-| POST | `/ajustes` | admin, deposito | pendiente | body: `producto_id`, `cantidad` con signo, `motivo`; crea movimiento `ajuste` |
-| GET | `/movimientos` | admin, deposito | pendiente | filtros: `producto_id`, `tipo`, `desde`, `hasta` |
+| POST | `/compras` | admin, deposito | hecho | body: `proveedor_id` + `items`; suma stock; crea movimientos; transacción |
+| GET | `/compras` | admin, deposito | hecho | depósito ve todas las compras del depósito |
+| GET | `/compras/{id}` | admin, deposito | hecho | detalle con líneas |
+| POST | `/ajustes` | admin, deposito | hecho | body: `producto_id`, `cantidad` con signo, `motivo`; crea movimiento `ajuste` |
+| GET | `/movimientos` | admin, deposito | hecho | filtros: `producto_id`, `tipo`, `desde`, `hasta` |
+
 
 ### Ventas — P5
 
 | Método | Ruta | Roles | Estado | Notas |
 |---|---|---|---|---|
-| POST | `/ventas` | admin, ventas | pendiente | body: `cliente_id` opcional + `items`; atómica; `vendedor_id` del token; rechaza toda la venta si falta stock |
-| GET | `/ventas` | admin; ventas propias | pendiente | admin ve todas; ventas solo las suyas |
-| GET | `/ventas/{id}` | admin; ventas propias | pendiente | ownership; incluye `cliente_nombre` |
+| POST | `/ventas` | admin, ventas | hecho | body: `cliente_id` opcional + `items`; atómica; `vendedor_id` del token; rechaza toda la venta si falta stock |
+| GET | `/ventas` | admin; ventas propias | hecho | admin ve todas; ventas solo las suyas |
+| GET | `/ventas/{id}` | admin; ventas propias | hecho | ownership; incluye `cliente_nombre` |
+
 
 ### Clientes y envíos — P6
 
 | Método | Ruta | Roles | Estado | Notas |
 |---|---|---|---|---|
-| GET | `/clientes` | admin, ventas | pendiente | maestro compartido |
-| GET | `/clientes/{id}` | admin, ventas | pendiente | detalle |
-| POST | `/clientes` | admin, ventas | pendiente | nombre obligatorio |
-| PATCH | `/clientes/{id}` | admin, ventas | pendiente | baja lógica con `activo=false` |
+| GET | `/clientes` | admin, ventas | hecho | maestro compartido |
+| GET | `/clientes/{id}` | admin, ventas | hecho | detalle |
+| POST | `/clientes` | admin, ventas | hecho | nombre obligatorio |
+| PATCH | `/clientes/{id}` | admin, ventas | hecho | baja lógica con `activo=false` |
 | POST | `/ventas/{venta_id}/envio` | admin; ventas propias | pendiente | body: `direccion`; 1:1; estado inicial `pendiente`; 409 si ya existe |
 | GET | `/envios` | admin; deposito; ventas propias | pendiente | admin/depósito ven todos; ventas solo los de sus ventas |
 | GET | `/envios/{venta_id}` | admin; deposito; ventas propias | pendiente | detalle |

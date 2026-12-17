@@ -3,7 +3,7 @@
 > **Fuente de verdad del proyecto.** Si una regla cambia, se actualiza este archivo en el mismo PR.
 > El chat sirve para coordinar, pero no reemplaza este documento.
 >
-> Grupo: Sodastereo · Última actualización: 2026-12-08
+> Grupo: Sodastereo · Última actualización: 2026-12-09
 
 ## 1. Alcance
 
@@ -87,6 +87,12 @@
 - No se guarda `stock_resultante`; el stock vigente está en `Producto`.
 - En ajustes manuales, `motivo` es obligatorio.
 - En ventas y compras, el `motivo` se genera automáticamente (`"Venta #12"`, `"Compra #3"`).
+- Para registrar una venta, llamar primero a `bloquear_productos(db, ids)`.
+  Luego, por cada producto, llamar a `registrar_movimiento` con
+  `tipo=TipoMovimiento.SALIDA`, cantidad negativa y `venta_id`.
+  Si falta stock, el `409` debe propagarse y la transacción de venta debe
+  revertirse completa.
+- Se permite ajustar el stock de productos activos e inactivos, por ejemplo para registrar una rotura de un producto discontinuado. El motivo sigue siendo obligatorio y el stock resultante debe ser mayor o igual a cero.
 
 ## 6. Ventas
 
@@ -107,7 +113,7 @@
 
 - Compra multi-ítem y atómica.
 - Suma stock y crea un `MovimientoStock` de tipo `entrada` por producto.
-- Las líneas duplicadas del mismo producto se consolidan.
+- Las líneas duplicadas del mismo producto se consolidan si tienen el mismo costo unitario. Si los costos difieren, la compra se rechaza con `400`.
 - Solo se compran productos activos.
 - El proveedor debe existir y estar activo.
 - `usuario_id` sale del token.
