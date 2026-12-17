@@ -2,6 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.deps import ActiveUser, get_db, require_roles
@@ -19,6 +20,33 @@ from app.schemas.catalog import (
 )
 
 router = APIRouter(tags=["Catálogo"])
+
+CATEGORIA_DUPLICADA = "Ya existe una categoría con ese nombre"
+
+
+def _verificar_nombre_categoria_libre(
+    db: Session, nombre: str, excluir_id: int | None = None
+) -> None:
+    query = select(Categoria.id).where(Categoria.nombre == nombre)
+    if excluir_id is not None:
+        query = query.where(Categoria.id != excluir_id)
+    if db.scalars(query).first() is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=CATEGORIA_DUPLICADA,
+        )
+
+
+def _commit_categoria(db: Session) -> None:
+    """Commit que traduce la violación de nombre único (carrera) a 409."""
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=CATEGORIA_DUPLICADA,
+        ) from exc
 
 
 # ==========================================
@@ -45,9 +73,11 @@ def crear_categoria(
     current_user: Annotated[dict, Depends(require_roles(RolUsuario.ADMINISTRADOR))],
     db: Session = Depends(get_db),
 ):
+    _verificar_nombre_categoria_libre(db, categoria_in.nombre)
+
     categoria = Categoria(**categoria_in.model_dump())
     db.add(categoria)
-    db.commit()
+    _commit_categoria(db)
     db.refresh(categoria)
     return categoria
 
@@ -82,10 +112,13 @@ def actualizar_categoria(
         )
 
     update_data = categoria_in.model_dump(exclude_unset=True)
+    if "nombre" in update_data:
+        _verificar_nombre_categoria_libre(db, update_data["nombre"], excluir_id=categoria_id)
+
     for field, value in update_data.items():
         setattr(categoria, field, value)
 
-    db.commit()
+    _commit_categoria(db)
     db.refresh(categoria)
     return categoria
 
@@ -189,24 +222,6 @@ def actualizar_proveedor(
     db.commit()
     db.refresh(proveedor)
     return proveedor
-
-
-@router.delete("/proveedores/{proveedor_id}", status_code=status.HTTP_204_NO_CONTENT)
-def eliminar_proveedor(
-    proveedor_id: int,
-    current_user: Annotated[dict, Depends(require_roles(RolUsuario.ADMINISTRADOR))],
-    db: Session = Depends(get_db),
-):
-    proveedor = db.get(Proveedor, proveedor_id)
-    if not proveedor:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Proveedor no encontrado",
-        )
-
-    db.delete(proveedor)
-    db.commit()
-    return None
 
 
 # ==========================================
@@ -317,21 +332,3 @@ def actualizar_producto(
     db.commit()
     db.refresh(producto)
     return producto
-
-
-@router.delete("/productos/{producto_id}", status_code=status.HTTP_204_NO_CONTENT)
-def eliminar_producto(
-    producto_id: int,
-    current_user: Annotated[dict, Depends(require_roles(RolUsuario.ADMINISTRADOR))],
-    db: Session = Depends(get_db),
-):
-    producto = db.get(Producto, producto_id)
-    if not producto:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Producto no encontrado",
-        )
-
-    db.delete(producto)
-    db.commit()
-    return None
