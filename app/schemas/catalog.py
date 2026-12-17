@@ -1,77 +1,79 @@
-from typing import Optional 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from decimal import Decimal
 
-############## 
-# 1. ESQUEMAS DE CATEGORÍA 
-##############
-class CategoriaBase(BaseModel): 
-    nombre: str = Field(..., min_length=2, max_length=50, description="Nombre único de la categoría") 
-    descripcion: Optional[str] = Field(None, max_length=255)
+from pydantic import BaseModel, ConfigDict, Field
 
-class CategoriaCrear(CategoriaBase): 
-    pass
 
-class CategoriaActualizar(BaseModel): 
-    nombre: Optional[str] = Field(None, min_length=2, max_length=50) 
-    descripcion: Optional[str] = Field(None, max_length=255)
+# --- CATEGORÍAS ---
+class CategoriaCreate(BaseModel):
+    nombre: str = Field(..., min_length=1, max_length=100)
 
-class CategoriaRespuesta(CategoriaBase): 
-    id: int 
+
+class CategoriaUpdate(BaseModel):
+    nombre: str | None = Field(None, min_length=1, max_length=100)
+
+
+class CategoriaResponse(BaseModel):
+    id: int
+    nombre: str
+
     model_config = ConfigDict(from_attributes=True)
 
 
-#########
-# 2. ESQUEMAS DE PROVEEDOR 
-######### 
-class ProveedorBase(BaseModel): 
-    nombre: str = Field(..., min_length=2, max_length=100) 
-    cuit: str = Field(..., min_length=11, max_length=13, description="CUIT del proveedor") 
-    telefono: Optional[str] = Field(None, max_length=30) 
-    email: Optional[EmailStr] = None 
-    direccion: Optional[str] = Field(None, max_length=200)
-
-class ProveedorCrear(ProveedorBase): 
-    pass
-
-class ProveedorActualizar(BaseModel): 
-    nombre: Optional[str] = Field(None, min_length=2, max_length=100) 
-    cuit: Optional[str] = Field(None, min_length=11, max_length=13) 
-    telefono: Optional[str] = None 
-    email: Optional[EmailStr] = None 
-    direccion: Optional[str] = None
-
-class ProveedorRespuesta(ProveedorBase): 
-    id: int 
-    model_config = ConfigDict(from_attributes=True)
-
-
-############# 
-# 3. ESQUEMAS DE PRODUCTO 
-############# 
-class ProductoBase(BaseModel): 
-    nombre: str = Field(..., min_length=2, max_length=100) 
-    marca: str = Field(..., min_length=2, max_length=50) 
-    categoria_id: int = Field(..., description="ID de la categoría asignada") 
-    presentacion: str = Field(..., description="Ej: 750ml, 1L, Pack x6") 
-    precio: float = Field(..., gt=0, description="Precio de venta mayor a 0") 
-    stock_minimo: int = Field(0, ge=0, description="Umbral para alerta de stock bajo") 
+# --- PROVEEDORES ---
+class ProveedorCreate(BaseModel):
+    razon_social: str = Field(..., min_length=1, max_length=150)
+    contacto: str | None = None
+    telefono: str | None = None
+    email: str | None = None
+    direccion: str | None = None
     activo: bool = True
 
-class ProductoCrear(ProductoBase): 
-    # Nota: No se incluye stock_actual al crear. 
-    # El stock inicial se ingresa mediante compras o movimientos de stock. 
-    pass
 
-class ProductoActualizar(BaseModel): 
-    nombre: Optional[str] = Field(None, min_length=2, max_length=100) 
-    marca: Optional[str] = Field(None, min_length=2, max_length=50) 
-    categoria_id: Optional[int] = None 
-    presentacion: Optional[str] = None 
-    precio: Optional[float] = Field(None, gt=0) 
-    stock_minimo: Optional[int] = Field(None, ge=0) 
-    activo: Optional[bool] = None
+class ProveedorUpdate(BaseModel):
+    razon_social: str | None = Field(None, min_length=1, max_length=150)
+    contacto: str | None = None
+    telefono: str | None = None
+    email: str | None = None
+    direccion: str | None = None
+    activo: bool | None = None
 
-class ProductoRespuesta(ProductoBase): 
-    id: int 
-    stock_actual: int = Field(..., ge=0, description="Valor de lectura mantenido por movimientos") 
+
+class ProveedorResponse(BaseModel):
+    id: int
+    razon_social: str
+    contacto: str | None = None
+    telefono: str | None = None
+    email: str | None = None
+    direccion: str | None = None
+    activo: bool
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+# --- PRODUCTOS ---
+class ProductoCreate(BaseModel):
+    nombre: str = Field(..., min_length=1, max_length=150)
+    precio: Decimal = Field(..., gt=0, decimal_places=2)
+    stock_minimo: int = Field(0, ge=0)
+    categoria_id: int
+    activo: bool = True
+
+
+class ProductoUpdate(BaseModel):
+    nombre: str | None = Field(None, min_length=1, max_length=150)
+    precio: Decimal | None = Field(None, gt=0, decimal_places=2)
+    stock_minimo: int | None = Field(None, ge=0)
+    categoria_id: int | None = None
+    activo: bool | None = None
+
+
+class ProductoResponse(BaseModel):
+    id: int
+    nombre: str
+    precio: Decimal
+    stock_actual: int
+    stock_minimo: int
+    activo: bool
+    categoria_id: int
+
     model_config = ConfigDict(from_attributes=True)

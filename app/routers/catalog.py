@@ -1,205 +1,337 @@
-from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException, status, Query 
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-# Importación de sesión de Base de Datos 
-from app.db.session import get_db
-
-# Importación de Modelos ORM 
-from app.models.categoria import Categoria 
-from app.models.proveedor import Proveedor 
-from app.models.producto import Producto
-
-# Importación de Esquemas de Validación 
-from app.schemas.catalog import ( 
-    CategoriaCrear, CategoriaActualizar, CategoriaRespuesta, 
-    ProveedorCrear, ProveedorActualizar, ProveedorRespuesta, 
-    ProductoCrear, ProductoActualizar, ProductoRespuesta 
-) 
+from app.core.deps import ActiveUser, get_db, require_roles
+from app.models import Categoria, Producto, Proveedor, RolUsuario
+from app.schemas.catalog import (
+    CategoriaCreate,
+    CategoriaResponse,
+    CategoriaUpdate,
+    ProductoCreate,
+    ProductoResponse,
+    ProductoUpdate,
+    ProveedorCreate,
+    ProveedorResponse,
+    ProveedorUpdate,
+)
 
 router = APIRouter(tags=["Catálogo"])
 
-###############
-# 1. ENDPOINTS DE CATEGORÍAS (/categorias) 
-###############
 
-@router.get("/categorias", response_model=List[CategoriaRespuesta]) 
-def listar_categorias(db: Session = Depends(get_db)):
-    return db.query(Categoria).all()
+# ==========================================
+# ENDPOINTS: CATEGORÍAS
+# ==========================================
 
 
-@router.get("/categorias/{categoria_id}", response_model=CategoriaRespuesta) 
-def obtener_categoria(categoria_id: int, db: Session = Depends(get_db)):
-    cat = db.query(Categoria).filter(Categoria.id == categoria_id).first()
-    if not cat:
-        raise HTTPException(status_code=404, detail="Categoría no encontrada")
-    return cat
+@router.get("/categorias", response_model=list[CategoriaResponse])
+def listar_categorias(
+    current_user: ActiveUser,
+    db: Session = Depends(get_db),
+):
+    result = db.scalars(select(Categoria)).all()
+    return result
 
 
-@router.post("/categorias", response_model=CategoriaRespuesta, status_code=status.HTTP_201_CREATED) 
-def crear_categoria(categoria_in: CategoriaCrear, db: Session = Depends(get_db)):
-    existe = db.query(Categoria).filter(Categoria.nombre == categoria_in.nombre).first()
-    if existe:
-        raise HTTPException(status_code=400, detail="Ya existe una categoría con ese nombre")
-    
-    nueva_cat = Categoria(**categoria_in.model_dump())
-    db.add(nueva_cat)
+@router.post(
+    "/categorias",
+    response_model=CategoriaResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def crear_categoria(
+    categoria_in: CategoriaCreate,
+    current_user: Annotated[dict, Depends(require_roles(RolUsuario.ADMINISTRADOR))],
+    db: Session = Depends(get_db),
+):
+    categoria = Categoria(**categoria_in.model_dump())
+    db.add(categoria)
     db.commit()
-    db.refresh(nueva_cat)
-    return nueva_cat
+    db.refresh(categoria)
+    return categoria
 
 
-@router.patch("/categorias/{categoria_id}", response_model=CategoriaRespuesta) 
-def actualizar_categoria(categoria_id: int, categoria_in: CategoriaActualizar, db: Session = Depends(get_db)):
-    cat = db.query(Categoria).filter(Categoria.id == categoria_id).first()
-    if not cat:
-        raise HTTPException(status_code=404, detail="Categoría no encontrada")
-    
-    datos = categoria_in.model_dump(exclude_unset=True)
-    for campo, valor in datos.items():
-        setattr(cat, campo, valor)
-    
+@router.get("/categorias/{categoria_id}", response_model=CategoriaResponse)
+def obtener_categoria(
+    categoria_id: int,
+    current_user: ActiveUser,
+    db: Session = Depends(get_db),
+):
+    categoria = db.get(Categoria, categoria_id)
+    if not categoria:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Categoría no encontrada",
+        )
+    return categoria
+
+
+@router.patch("/categorias/{categoria_id}", response_model=CategoriaResponse)
+def actualizar_categoria(
+    categoria_id: int,
+    categoria_in: CategoriaUpdate,
+    current_user: Annotated[dict, Depends(require_roles(RolUsuario.ADMINISTRADOR))],
+    db: Session = Depends(get_db),
+):
+    categoria = db.get(Categoria, categoria_id)
+    if not categoria:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Categoría no encontrada",
+        )
+
+    update_data = categoria_in.model_dump(exclude_unset=True)
+    for field, value in update_data.items():
+        setattr(categoria, field, value)
+
     db.commit()
-    db.refresh(cat)
-    return cat
+    db.refresh(categoria)
+    return categoria
 
 
-@router.delete("/categorias/{categoria_id}", status_code=status.HTTP_204_NO_CONTENT) 
-def eliminar_categoria(categoria_id: int, db: Session = Depends(get_db)):
-    cat = db.query(Categoria).filter(Categoria.id == categoria_id).first()
-    if not cat:
-        raise HTTPException(status_code=404, detail="Categoría no encontrada")
-    
-    # Regla docs/api.md: Devuelve 409 si la categoría contiene productos
-    tiene_productos = db.query(Producto).filter(Producto.categoria_id == categoria_id).first()
-    if tiene_productos:
+@router.delete("/categorias/{categoria_id}", status_code=status.HTTP_204_NO_CONTENT)
+def eliminar_categoria(
+    categoria_id: int,
+    current_user: Annotated[dict, Depends(require_roles(RolUsuario.ADMINISTRADOR))],
+    db: Session = Depends(get_db),
+):
+    categoria = db.get(Categoria, categoria_id)
+    if not categoria:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Categoría no encontrada",
+        )
+
+    productos_asociados = db.scalars(
+        select(Producto).where(Producto.categoria_id == categoria_id)
+    ).first()
+
+    if productos_asociados:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="No se puede eliminar la categoría porque tiene productos asociados"
+            detail="No se puede eliminar la categoría porque tiene productos asociados",
         )
-    
-    db.delete(cat)
+
+    db.delete(categoria)
     db.commit()
     return None
 
-############
-#2. ENDPOINTS DE PROVEEDORES (/proveedores) 
-############
 
-@router.get("/proveedores", response_model=List[ProveedorRespuesta]) 
-def listar_proveedores(db: Session = Depends(get_db)): 
-    return db.query(Proveedor).all()
+# ==========================================
+# ENDPOINTS: PROVEEDORES
+# ==========================================
 
 
-@router.get("/proveedores/{proveedor_id}", response_model=ProveedorRespuesta) 
-def obtener_proveedor(proveedor_id: int, db: Session = Depends(get_db)):
-    prov = db.query(Proveedor).filter(Proveedor.id == proveedor_id).first()
-    if not prov:
-        raise HTTPException(status_code=404, detail="Proveedor no encontrado")
-    return prov
+@router.get("/proveedores", response_model=list[ProveedorResponse])
+def listar_proveedores(
+    current_user: Annotated[
+        dict, Depends(require_roles(RolUsuario.ADMINISTRADOR, RolUsuario.DEPOSITO))
+    ],
+    db: Session = Depends(get_db),
+):
+    result = db.scalars(select(Proveedor)).all()
+    return result
 
 
-@router.post("/proveedores", response_model=ProveedorRespuesta, status_code=status.HTTP_201_CREATED) 
-def crear_proveedor(proveedor_in: ProveedorCrear, db: Session = Depends(get_db)):
-    existe = db.query(Proveedor).filter(Proveedor.cuit == proveedor_in.cuit).first()
-    if existe:
-        raise HTTPException(status_code=400, detail="Ya existe un proveedor con ese CUIT")
-
-    nuevo_prov = Proveedor(**proveedor_in.model_dump())
-    db.add(nuevo_prov)
+@router.post(
+    "/proveedores",
+    response_model=ProveedorResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def crear_proveedor(
+    proveedor_in: ProveedorCreate,
+    current_user: Annotated[dict, Depends(require_roles(RolUsuario.ADMINISTRADOR))],
+    db: Session = Depends(get_db),
+):
+    proveedor = Proveedor(**proveedor_in.model_dump())
+    db.add(proveedor)
     db.commit()
-    db.refresh(nuevo_prov)
-    return nuevo_prov
+    db.refresh(proveedor)
+    return proveedor
 
 
-@router.patch("/proveedores/{proveedor_id}", response_model=ProveedorRespuesta) 
-def actualizar_proveedor(proveedor_id: int, proveedor_in: ProveedorActualizar, db: Session = Depends(get_db)):
-    prov = db.query(Proveedor).filter(Proveedor.id == proveedor_id).first()
-    if not prov:
-        raise HTTPException(status_code=404, detail="Proveedor no encontrado")
+@router.get("/proveedores/{proveedor_id}", response_model=ProveedorResponse)
+def obtener_proveedor(
+    proveedor_id: int,
+    current_user: Annotated[
+        dict, Depends(require_roles(RolUsuario.ADMINISTRADOR, RolUsuario.DEPOSITO))
+    ],
+    db: Session = Depends(get_db),
+):
+    proveedor = db.get(Proveedor, proveedor_id)
+    if not proveedor:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Proveedor no encontrado",
+        )
+    return proveedor
 
-    datos = proveedor_in.model_dump(exclude_unset=True)
-    for campo, valor in datos.items():
-        setattr(prov, campo, valor)
+
+@router.patch("/proveedores/{proveedor_id}", response_model=ProveedorResponse)
+def actualizar_proveedor(
+    proveedor_id: int,
+    proveedor_in: ProveedorUpdate,
+    current_user: Annotated[dict, Depends(require_roles(RolUsuario.ADMINISTRADOR))],
+    db: Session = Depends(get_db),
+):
+    proveedor = db.get(Proveedor, proveedor_id)
+    if not proveedor:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Proveedor no encontrado",
+        )
+
+    update_data = proveedor_in.model_dump(exclude_unset=True)
+    for field, value in update_data.items():
+        setattr(proveedor, field, value)
 
     db.commit()
-    db.refresh(prov)
-    return prov
-
-#############
-# 3. ENDPOINTS DE PRODUCTOS (/productos)
-#############
+    db.refresh(proveedor)
+    return proveedor
 
 
-@router.get("/productos", response_model=List[ProductoRespuesta]) 
-def listar_productos( 
-    categoria_id: Optional[int] = Query(None, description="Filtrar por ID de categoría"), 
-    q: Optional[str] = Query(None, description="Buscar por nombre o marca"), 
-    activo: Optional[bool] = Query(None, description="Filtrar por estado activo/inactivo"), 
-    db: Session = Depends(get_db) 
-): 
-    query = db.query(Producto) 
+@router.delete("/proveedores/{proveedor_id}", status_code=status.HTTP_204_NO_CONTENT)
+def eliminar_proveedor(
+    proveedor_id: int,
+    current_user: Annotated[dict, Depends(require_roles(RolUsuario.ADMINISTRADOR))],
+    db: Session = Depends(get_db),
+):
+    proveedor = db.get(Proveedor, proveedor_id)
+    if not proveedor:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Proveedor no encontrado",
+        )
 
-    if categoria_id is not None: 
-        query = query.filter(Producto.categoria_id == categoria_id) 
-    if q: 
-        query = query.filter((Producto.nombre.ilike(f"%{q}%")) | (Producto.marca.ilike(f"%{q}%"))) 
-        
-    if activo is not None: 
-        query = query.filter(Producto.activo == activo) 
-        
-    return query.all()
+    db.delete(proveedor)
+    db.commit()
+    return None
 
 
-# NOTA: Declarar /productos/stock-bajo ANTES de /productos/{producto\_id} según docs/api.md 
-@router.get("/productos/stock-bajo", response_model=List[ProductoRespuesta]) 
-def listar_productos_stock_bajo(db: Session = Depends(get_db)): 
-    return db.query(Producto).filter( 
+# ==========================================
+# ENDPOINTS: PRODUCTOS
+# ==========================================
+
+
+@router.get("/productos/stock-bajo", response_model=list[ProductoResponse])
+def listar_productos_stock_bajo(
+    current_user: ActiveUser,
+    db: Session = Depends(get_db),
+):
+    query = select(Producto).where(
         Producto.stock_actual <= Producto.stock_minimo,
-        Producto.activo 
-    ).all()
+        Producto.activo.is_(True),
+    )
+    result = db.scalars(query).all()
+    return result
 
 
-@router.get("/productos/{producto_id}", response_model=ProductoRespuesta) 
-def obtener_producto(producto_id: int, db: Session = Depends(get_db)): 
-    prod = db.query(Producto).filter(Producto.id == producto_id).first() 
-    if not prod: 
-        raise HTTPException(status_code=404, detail="Producto no encontrado") 
-    return prod
+@router.get("/productos", response_model=list[ProductoResponse])
+def listar_productos(
+    current_user: ActiveUser,
+    q: str | None = Query(None, description="Buscar por nombre de producto"),
+    categoria_id: int | None = Query(None, description="Filtrar por categoría"),
+    activo: bool | None = Query(None, description="Filtrar por estado activo"),
+    db: Session = Depends(get_db),
+):
+    query = select(Producto)
+
+    if q:
+        query = query.where(Producto.nombre.icontains(q))
+    if categoria_id is not None:
+        query = query.where(Producto.categoria_id == categoria_id)
+    if activo is not None:
+        query = query.where(Producto.activo == activo)
+
+    result = db.scalars(query).all()
+    return result
 
 
-@router.post("/productos", response_model=ProductoRespuesta, status_code=status.HTTP_201_CREATED) 
-def crear_producto(producto_in: ProductoCrear, db: Session = Depends(get_db)): 
-    cat = db.query(Categoria).filter(Categoria.id == producto_in.categoria_id).first() 
-    if not cat: 
-        raise HTTPException(status_code=400, detail="La categoría especificada no existe")
+@router.post(
+    "/productos",
+    response_model=ProductoResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def crear_producto(
+    producto_in: ProductoCreate,
+    current_user: Annotated[dict, Depends(require_roles(RolUsuario.ADMINISTRADOR))],
+    db: Session = Depends(get_db),
+):
+    categoria = db.get(Categoria, producto_in.categoria_id)
+    if not categoria:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="La categoría especificada no existe",
+        )
 
-    nuevo_prod = Producto(**producto_in.model_dump())
-    db.add(nuevo_prod)
+    producto = Producto(**producto_in.model_dump())
+    db.add(producto)
     db.commit()
-    db.refresh(nuevo_prod)
-    return nuevo_prod
+    db.refresh(producto)
+    return producto
 
 
-@router.patch("/productos/{producto_id}", response_model=ProductoRespuesta) 
-def actualizar_producto(producto_id: int, producto_in: ProductoActualizar, db: Session = Depends(get_db)): 
-    prod = db.query(Producto).filter(Producto.id == producto_id).first() 
-    if not prod: 
-        raise HTTPException(status_code=404, detail="Producto no encontrado") 
-    
-    datos = producto_in.model_dump(exclude_unset=True)
-    # NOTA: docs/api.md: No se permite editar stock_actual directamente 
-    
-    datos.pop("stock_actual", None)
+@router.get("/productos/{producto_id}", response_model=ProductoResponse)
+def obtener_producto(
+    producto_id: int,
+    current_user: ActiveUser,
+    db: Session = Depends(get_db),
+):
+    producto = db.get(Producto, producto_id)
+    if not producto:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Producto no encontrado",
+        )
+    return producto
 
-    if "categoria_id" in datos and datos["categoria_id"] is not None: 
-        cat = db.query(Categoria).filter(Categoria.id == datos["categoria_id"]).first() 
-        if not cat: 
-            raise HTTPException(status_code=400, detail="La categoría especificada no existe") 
-    
-    for campo, valor in datos.items(): 
-        setattr(prod, campo, valor) 
-    
-    db.commit() 
-    db.refresh(prod) 
-    return prod
+
+@router.patch("/productos/{producto_id}", response_model=ProductoResponse)
+def actualizar_producto(
+    producto_id: int,
+    producto_in: ProductoUpdate,
+    current_user: Annotated[dict, Depends(require_roles(RolUsuario.ADMINISTRADOR))],
+    db: Session = Depends(get_db),
+):
+    producto = db.get(Producto, producto_id)
+    if not producto:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Producto no encontrado",
+        )
+
+    update_data = producto_in.model_dump(exclude_unset=True)
+
+    if "categoria_id" in update_data:
+        categoria = db.get(Categoria, update_data["categoria_id"])
+        if not categoria:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="La categoría especificada no existe",
+            )
+
+    for field, value in update_data.items():
+        setattr(producto, field, value)
+
+    db.commit()
+    db.refresh(producto)
+    return producto
+
+
+@router.delete("/productos/{producto_id}", status_code=status.HTTP_204_NO_CONTENT)
+def eliminar_producto(
+    producto_id: int,
+    current_user: Annotated[dict, Depends(require_roles(RolUsuario.ADMINISTRADOR))],
+    db: Session = Depends(get_db),
+):
+    producto = db.get(Producto, producto_id)
+    if not producto:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Producto no encontrado",
+        )
+
+    db.delete(producto)
+    db.commit()
+    return None
