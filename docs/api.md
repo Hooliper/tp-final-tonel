@@ -4,7 +4,7 @@
 > esta tabla define qué endpoints existen, quién los hace y con qué permisos.
 > Si un PR agrega o cambia un endpoint, actualiza esta tabla en el mismo PR.
 >
-> Última actualización: 2026-12-10
+> Última actualización: 2026-12-15
 
 ## Leyenda
 
@@ -74,10 +74,10 @@
 | GET | `/clientes/{id}` | admin, ventas | hecho | detalle |
 | POST | `/clientes` | admin, ventas | hecho | nombre obligatorio |
 | PATCH | `/clientes/{id}` | admin, ventas | hecho | baja lógica con `activo=false` |
-| POST | `/ventas/{venta_id}/envio` | admin; ventas propias | pendiente | body: `direccion`; 1:1; estado inicial `pendiente`; 409 si ya existe |
-| GET | `/envios` | admin; deposito; ventas propias | pendiente | admin/depósito ven todos; ventas solo los de sus ventas |
-| GET | `/envios/{venta_id}` | admin; deposito; ventas propias | pendiente | detalle |
-| PATCH | `/envios/{venta_id}` | admin, deposito | pendiente | body: `estado` y/o `direccion`; dirección solo si está `pendiente`; validar transiciones; ventas no actualiza |
+| POST | `/ventas/{venta_id}/envio` | admin; ventas propias | hecho | body: `direccion`; 1:1; estado inicial `pendiente`; 409 si ya existe |
+| GET | `/envios` | admin; deposito; ventas propias | hecho | admin/depósito ven todos; ventas solo los de sus ventas |
+| GET | `/envios/{venta_id}` | admin; deposito; ventas propias | hecho | detalle |
+| PATCH | `/envios/{venta_id}` | admin, deposito | hecho | body: `estado` y/o `direccion`; dirección solo si está `pendiente`; validar transiciones; ventas no actualiza |
 
 ### Infraestructura — P1
 
