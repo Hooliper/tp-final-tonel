@@ -25,26 +25,26 @@
 | GET | `/me` | autenticado | hecho | incluye nombre, email, rol y estado; permitido para pendientes |
 | GET | `/usuarios` | admin | hecho | listado; filtros opcionales `estado` y `rol` |
 | GET | `/usuarios/{id}` | admin | hecho | detalle |
-| PATCH | `/usuarios/{id}` | admin | hecho | body: `rol`, `estado` (`activo`/`inactivo`); activar exige rol; no auto-degradarse |
+| PATCH | `/usuarios/{id}` | admin | hecho | body: `rol`, `estado` (`activo`/`inactivo`); activar exige rol; no auto-degradarse 
 
 ### Catálogo — P3
 
 | Método | Ruta | Roles | Estado | Notas |
 |---|---|---|---|---|
-| GET | `/categorias` | admin, ventas, deposito | pendiente | listado |
-| GET | `/categorias/{id}` | admin, ventas, deposito | pendiente | detalle |
-| POST | `/categorias` | admin | pendiente | nombre único |
-| PATCH | `/categorias/{id}` | admin | pendiente | nombre |
-| DELETE | `/categorias/{id}` | admin | pendiente | 409 si tiene productos |
-| GET | `/productos` | admin, ventas, deposito | pendiente | filtros: `categoria_id`, `q`, `activo` |
-| GET | `/productos/stock-bajo` | admin, ventas, deposito | pendiente | `stock_actual <= stock_minimo` y `activo=true`; declarar antes de `/productos/{id}` |
-| GET | `/productos/{id}` | admin, ventas, deposito | pendiente | detalle |
-| POST | `/productos` | admin | pendiente | nombre, precio, stock mínimo, categoría, activo |
-| PATCH | `/productos/{id}` | admin | pendiente | **no permite editar `stock_actual`**; baja lógica con `activo=false` |
-| GET | `/proveedores` | admin, deposito | pendiente | depósito necesita leer para registrar compras |
-| GET | `/proveedores/{id}` | admin, deposito | pendiente | detalle |
-| POST | `/proveedores` | admin | pendiente | razón social y contacto obligatorios |
-| PATCH | `/proveedores/{id}` | admin | pendiente | baja lógica con `activo=false` |
+| GET | `/categorias` | admin, ventas, deposito | hecho | listado |
+| GET | `/categorias/{id}` | admin, ventas, deposito | hecho | detalle |
+| POST | `/categorias` | admin | hecho | nombre único |
+| PATCH | `/categorias/{id}` | admin | hecho | nombre |
+| DELETE | `/categorias/{id}` | admin | hecho | 409 si tiene productos |
+| GET | `/productos` | admin, ventas, deposito | hecho | filtros: `categoria_id`, `q`, `activo` |
+| GET | `/productos/stock-bajo` | admin, ventas, deposito | hecho | `stock_actual &lt;= stock_minimo` y `activo=true`; declarar antes de `/productos/{id}` |
+| GET | `/productos/{id}` | admin, ventas, deposito | hecho | detalle |
+| POST | `/productos` | admin | hecho | nombre, precio, stock mínimo, categoría, activo |
+| PATCH | `/productos/{id}` | admin | hecho | **no permite editar `stock_actual`**; baja lógica con `activo=false` |
+| GET | `/proveedores` | admin, deposito | hecho | depósito necesita leer para registrar compras |
+| GET | `/proveedores/{id}` | admin, deposito | hecho | detalle |
+| POST | `/proveedores` | admin | hecho | razón social y contacto obligatorios |
+| PATCH | `/proveedores/{id}` | admin | hecho | baja lógica con `activo=false` |
 
 ### Compras y stock — P4
 
