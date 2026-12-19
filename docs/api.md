@@ -25,7 +25,7 @@
 | GET | `/me` | autenticado | hecho | incluye nombre, email, rol y estado; permitido para pendientes |
 | GET | `/usuarios` | admin | hecho | listado; filtros opcionales `estado` y `rol` |
 | GET | `/usuarios/{id}` | admin | hecho | detalle |
-| PATCH | `/usuarios/{id}` | admin | hecho | body: `rol`, `estado` (`activo`/`inactivo`); activar exige rol; no auto-degradarse 
+| PATCH | `/usuarios/{id}` | admin | hecho | body: `rol`, `estado` (`activo`/`inactivo`); activar exige rol; no auto-degradarse
 
 ### Catálogo — P3
 
@@ -37,7 +37,7 @@
 | PATCH | `/categorias/{id}` | admin | hecho | nombre |
 | DELETE | `/categorias/{id}` | admin | hecho | 409 si tiene productos |
 | GET | `/productos` | admin, ventas, deposito | hecho | filtros: `categoria_id`, `q`, `activo` |
-| GET | `/productos/stock-bajo` | admin, ventas, deposito | hecho | `stock_actual &lt;= stock_minimo` y `activo=true`; declarar antes de `/productos/{id}` |
+| GET | `/productos/stock-bajo` | admin, ventas, deposito | hecho | `stock_actual <= stock_minimo` y `activo=true`; declarar antes de `/productos/{id}` |
 | GET | `/productos/{id}` | admin, ventas, deposito | hecho | detalle |
 | POST | `/productos` | admin | hecho | nombre, precio, stock mínimo, categoría, activo |
 | PATCH | `/productos/{id}` | admin | hecho | **no permite editar `stock_actual`**; baja lógica con `activo=false` |

@@ -57,7 +57,50 @@ cp .env.example .env
 
 ## Primer usuario
 
-Al iniciar, el contenedor de la API aplica las migraciones y ejecuta el seed. Se crea un administrador con `ADMIN_EMAIL` y `ADMIN_PASSWORD` (por defecto `admin@tonel.com` / `admin1234`). Cambiá esos valores en `.env` para producción.
+Al iniciar, el contenedor de la API aplica las migraciones y ejecuta el seed del administrador (`app.seed`). Se crea un administrador con `ADMIN_EMAIL` y `ADMIN_PASSWORD` (por defecto `admin@tonel.com` / `admin1234`). Cambiá esos valores en `.env` para producción.
+
+Los datos de demo **no se cargan automáticamente**; ver [Datos de demo](#datos-de-demo).
+
+## Datos de demo
+
+El script de demo (`app.seed_demo`) no se ejecuta al iniciar los contenedores. Con la API levantada y la base migrada, cargalo manualmente:
+
+```bash
+docker compose exec -T api python -m app.seed_demo
+```
+
+Es idempotente: se puede ejecutar más de una vez sin duplicar datos; solo crea lo que falta. En una base limpia imprime:
+
+```text
+Seed demo completado: {'usuarios': 3, 'categorias': 3, 'proveedores': 3, 'productos': 4, 'clientes': 2, 'compras': 1, 'ventas': 2}
+```
+
+Si querés una demo desde cero:
+
+```bash
+docker compose down -v
+docker compose up -d --build
+docker compose exec -T api python -m app.seed_demo
+```
+
+### Usuarios demo
+
+| Email | Contraseña | Rol | Estado |
+|---|---|---|---|
+| `admin@tonel.com` | `admin1234` | administrador | activo (lo crea `app.seed`) |
+| `ventas@tonel.com` | `ventas1234` | ventas | activo |
+| `deposito@tonel.com` | `deposito1234` | deposito | activo |
+| `pendiente@tonel.com` | `pendiente1234` | — | pendiente |
+
+### Datos que carga
+
+- 3 categorías: Vinos, Cervezas y Destilados.
+- 3 proveedores: 2 activos y 1 inactivo.
+- 4 productos: 3 activos y 1 inactivo. **IPA Artesanal Lata 473ml** queda con stock 2 y mínimo 10, por lo que aparece en `GET /productos/stock-bajo`.
+- 2 clientes: 1 activo y 1 inactivo.
+- 1 compra con su movimiento de entrada.
+- 2 ventas: una con cliente y envío `pendiente`; otra "Consumidor Final" con envío `en_camino`.
+- Los movimientos de stock correspondientes a la compra y las ventas.
 
 ## Comandos útiles
 
@@ -67,6 +110,9 @@ docker compose logs -f api
 
 # Ver el estado de los servicios
 docker compose ps
+
+# Cargar datos de demo (no se ejecuta solo)
+docker compose exec -T api python -m app.seed_demo
 
 # Detener sin borrar la base
 docker compose down
@@ -133,9 +179,9 @@ Ver [`CONTRIBUTING.md`](CONTRIBUTING.md). Resumen:
 - [x] Alembic configurado
 - [x] Healthchecks
 - [x] Modelos y migración inicial
-- [ ] Autenticación y roles
-- [ ] Catálogo, compras, ventas y stock
-- [ ] Clientes y envíos
+- [x] Autenticación y roles
+- [x] Catálogo, compras, ventas y stock
+- [x] Clientes y envíos
 - [x] Seed del administrador
 - [x] Documentación de equipo y contrato de API
-- [ ] Datos de demo
+- [x] Datos de demo
